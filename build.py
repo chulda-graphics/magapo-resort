@@ -1,8 +1,8 @@
 """Write a compact GLB from the same geometry as the Blender scene."""
 import json,struct,gzip,base64
 from pathlib import Path
-from resort import groups,boundary,pond,blocks,trunks,pools,shelters
-nav=dict(boundary=boundary,pond=pond,blocks=blocks,trunks=trunks,pools=pools,shelters=shelters)
+from resort import groups,boundary,pond,blocks,trunks,pools,shelters,stream,rails
+nav=dict(rails=rails,stream=stream,boundary=boundary,pond=pond,blocks=blocks,trunks=trunks,pools=pools,shelters=shelters)
 Path('layout.json').write_text(json.dumps(nav,separators=(',',':'))+'\n')
 data=bytearray()
 doc=dict(asset=dict(version='2.0',generator='Magapo Resort'),scene=0,scenes=[dict(nodes=[])],nodes=[],meshes=[],accessors=[],bufferViews=[],materials=[dict(doubleSided=True,pbrMetallicRoughness=dict(metallicFactor=0,roughnessFactor=.84))])

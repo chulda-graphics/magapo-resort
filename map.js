@@ -17,7 +17,7 @@ const cv=$('canvas'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matc
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(32,1,.1,500)
 const waterTime={value:0},picking=new THREE.Raycaster()
 let renderer,ready=false,selected=-1,W,H,last=0,dirty=true
-const cabins=[],meshes=[],home=[-.681,1.20,2.64,0,1,0]
+const cabins=[],meshes=[],home=[-.681,1.20,2.05,1,2.5,0]
 let cam=home.slice(),goal=home.slice()
 const pins=layout.shelters.map((p,i)=>{
  const b=document.createElement('button')
@@ -42,9 +42,11 @@ function view(){
   let [x,y,z]=cabins[i];z+=2.1
   const v=new THREE.Vector3(x,z,-y).project(camera)
   let px=(1+v.x)*W/2,py=(1-v.y)*H/2
-  const stem=W<720?(i%2?55:13):21
+  let stem=21
   el.hidden=false
   const w=el.offsetWidth/2
+  const clearPin=t=>py-t>=(H<500?80:118)&&py-t<=H-106&&!used.some(([a,b,r])=>Math.abs(a-px)<r+w+1&&Math.abs(b-py+t)<42)
+  stem=[21,65,109,14,152].find(clearPin)??21
   const yy=py-stem
   if(v.z< -1||v.z>1||px<w+6||px>W-w-6||yy<(H<500?80:118)||yy>H-106||used.some(([a,b,r])=>Math.abs(a-px)<r+w+1&&Math.abs(b-yy)<42)){el.hidden=true;return}
   used.push([px,yy,w]);el.style.setProperty('--stem',stem+'px');el.style.left=px+'px';el.style.top=yy+'px'
@@ -166,10 +168,10 @@ function landscape(){
   if(!palm&&rand()<.66)spray(2,x+.6,y+.4,0,3.7,3.4)
   shade.push([x,y,0,w*.48])
  }
- for(const [x,y] of [[-10,-6],[-7,-5],[-18,-5],[9,-7],[29,18],[30,9],[-17,5],[-20,5],[8,8],[-10,11],[-2,11],[16,7],[-32,6],[-31,19],[-46,23],[-28,27],[20,22],[25,31]]){
+ for(const [x,y] of [[-10,-9],[-7,-10],[-18,-8],[9,-7],[30,19],[34,9],[-17,7],[-20,7],[8,8],[-10,11],[-2,11],[15,9],[-32,6],[-31,19],[-46,23],[-28,27],[20,22],[25,31]]){
   for(let i=0;i<5;i++){
    const a=x+rand()*3-1.5,b=y+rand()-.5
-   spray(3,a,b,ground(a,b)??0,1.3+rand(),.7+rand()*.66)
+   if(ground(a,b)!=null)spray(3,a,b,ground(a,b),1.3+rand(),.7+rand()*.66)
   }
  }
  for(let i=0;i<85;i++){
@@ -221,7 +223,7 @@ function paintWater(m){
  m.material=new THREE.ShaderMaterial({
   side:THREE.DoubleSide,
   uniforms:{t:waterTime,reflected:{value:reflection.texture},viewMirror:{value:mirrorMatrix},
-   pond:{value:m.name.startsWith('Pond')?1:0},tint:{value:new THREE.Color(m.name.startsWith('Pond')?0x36584a:m.name.startsWith('Spring')?0x087b98:0x1b99ae)}},
+   pond:{value:m.name.startsWith('Pond')?1:0},tint:{value:new THREE.Color(m.name.startsWith('Pond')?0x36584a:m.name.startsWith('Shaded')?0x13498c:m.name.startsWith('Spring')?0x099dbe:0x1b99ae)}},
   vertexShader:`uniform mat4 viewMirror;varying vec4 mirrorCoord;varying vec3 wp;
    void main(){wp=(modelMatrix*vec4(position,1.)).xyz;mirrorCoord=viewMirror*vec4(wp,1.);
     gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,
@@ -313,16 +315,18 @@ function ground(x,y){
  const across=Math.abs((x+57.8)*6.5-(y-9.05)*22.05)/Math.hypot(22.05,6.5)
  if(t>=0&&t<=1&&across<.59)return .23+.24*Math.sin(Math.PI*t)
  if(t>0&&t<1&&across<.9)return null
- if(inside(x,y,layout.pond))return null
+ if(inside(x,y,layout.stream)||inside(x,y,layout.pond))return null
  if(layout.pools.some(p=>inside(x,y,p)))return null
  if(layout.trunks.some(([a,b,r])=>Math.hypot(a-x,b-y)<r+.12))return null
  if(layout.shelters.some(([a,b,z,s])=>Math.hypot(a-x,b-y)<2.05*s))return null
  if(layout.blocks.some(([a,b,w,d])=>Math.abs(a-x)<w/2&&Math.abs(b-y)<d/2))return null
- if(x>27&&x<31&&y>3.8&&y<10.4)return null
+ for(const [a,b,c,d] of layout.rails){
+  const u=c-a,v=d-b,k=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/(u*u+v*v)))
+  if(Math.hypot(x-a-k*u,y-b-k*v)<.1)return null
+ }
  if(x>-18&&x<-9&&y>=6.9&&y<=14)return 1.02
  if(x>-13.2&&x<-10.8&&y>=4.805&&y<6.9)return .17*Math.min(6,1+Math.floor((y-4.805)/.35))
- if(x>=15.77&&x<=26.33&&Math.abs(y-3.44)<.73)return Math.abs(y-3.44)>.52?null:.185
- if(x>=-13&&x<12&&y>=-5&&y<5)return .09
+ if(x>=-13&&x<12&&y>=-6.3&&y<5)return .09
  return 0
 }
 function canStand(x,y,z){
@@ -371,7 +375,7 @@ function mode(on){
  fringe.visible=on;scene.background=on?sky:null
  scene.fog=on?new THREE.FogExp2(0xc5d3cd,.009):null
  if(on){
-  person={x:-11.8,y:-4.48,eye:1.71,yaw:1.22,pitch:-.065}
+  person={x:-11.8,y:-5.52,eye:1.71,yaw:1.51,pitch:-.065}
   look()
  }else{
   full=false;cam=home.slice();goal=home.slice();$('#explore').textContent='Full map'
