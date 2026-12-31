@@ -4,6 +4,12 @@ Open Magapo-Preview.html directly in a WebGL 2 browser, or serve the folder over
 
 Use Full map for the north-up overview. Walkthrough starts at the south-west end of the long pool. Use WASD or the on-screen direction buttons to move, drag to look, and press Escape or Map to leave. Left and right arrows turn and up and down move. Opening the booking form pauses movement.
 
+![Poolside material study](poolside.png)
+
+This study uses the walkthrough geometry and textures with a separate software renderer. Lighting, water and shadows will differ in WebGL. The earlier overview.png is a layout reference only.
+
+The textures folder contains generated surface, planting and sky images. Visitor photographs and video informed the palette, blue tiled coping, concrete paving, radial shelter roofs, log rails and planting. The surrounding skyline, garden beds and orientation of the openings towards the pool are estimates. The GLB supplies geometry. Three.js adds the texture mapping, instanced foliage, lighting and water reflections at runtime. Blender uses its own procedural materials.
+
 ## Evidence and limits
 
 The model is a hand-built approximation, with the long pool edge as its local X axis. In resort.py Z is height. In magapo.glb Y is height and the other axes are X and −Y. One unit represents approximately one metre. The outline of the landscaped ground is an illustration. It does not represent a property boundary.
@@ -19,7 +25,7 @@ The long pool points north-east. The approximate scale comes from the map's 10 m
 
 ## Rebuild
 
-Run resort.py in a fresh empty Blender 5.2 scene to regenerate the editable objects. Back up manual work first. Rerunning replaces objects tagged magapo. The hosted scene is revision 3 of the private Blender project.
+Run resort.py in a fresh empty Blender 5.2 scene to regenerate the editable objects. Back up manual work first. Rerunning replaces objects tagged magapo. The hosted scene is revision 4 of the private Blender project.
 
 For the optimised web model, run the following in this directory with Python 3 and Node installed.
 
