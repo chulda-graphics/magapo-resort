@@ -46,15 +46,30 @@ def lump(x,y,z,w,d,h,col,n=7):
   tri(lo[j],lo[j-1],(x,y,z-h*.75),col)
 wood='593522';light='97613a';dark='3c2b20';tile='267ac2';aqua='1ab9d0'
 group('Ground • illustrative extent')
-boundary=[]
-for i in range(120):
- a=TAU*i/120;f=1+.027*sin(7*a)+.015*cos(13*a)
- boundary.append((32*cos(a)*f,20*sin(a)*f))
-slab(boundary,-2.3,2.18,'739055','806246')
-slab(boundary,-.13,.13,'839b52','55683e')
-# Low northern bank, six visible risers. Actual levels to be measured.
+# Map local XY basis is rotated 39 degrees east of the screen horizontal.
+# Open context edges are not property boundaries.
+boundary=[(-69,8),(-57,1),(-34,-10),(-13,-18),(15,-15),(33,7),(44,28),(40,40),(23,43),(3,38),(-20,44),(-47,43),(-67,25)]
+slab(boundary,-1.5,1.44,'668249','73573b')
+slab(boundary,-.065,.065,'758e46','4f692f')
+blocks=[]
+paths=[]
+trunks=[]
+pools=[]
+def stretch(p,width,col,z=.026):
+ for (x,y),(v,w) in zip(p,p[1:]):
+  l=hypot(v-x,w-y);a=(w-y)*width/(2*l);b=(x-v)*width/(2*l)
+  cap([(x+a,y+b,z),(v+a,w+b,z),(v-a,w-b,z),(x-a,y-b,z)],col)
+  cap(ellipse(x,y,z,width/2,width/2,12),col)
+  paths.append((x,y,v,w,width))
+group('Approach and garden paths')
+stretch([(-53,37),(-49,35),(-35,34),(-22,31),(-12,27),(-7,18),(-4,13),(-1,7)],2.55,'baa376')
+stretch([(-61,9),(-54,10),(-37,15),(-26,17),(-16,19),(-7,18),(7,18),(16,20),(28,33)],1.85,'c2ad82')
+stretch([(-28,16),(-29,6),(-28,2),(-21,2),(-15,4),(-11,5),(9,5),(16,10),(19,16),(28,33)],2.15,'c5ac83',.032)
+stretch([(-12,-10),(-15,-7),(-14,3)],1.45,'c9a678')
+stretch([(-30,-6),(-29,2)],1.6,'c2ae90')
+stretch([(-31,32),(-29,24),(-26,17)],1.3,'b87656')
 group('Upper garden')
-slab([(-18,6.9),(-10.7,6.9),(-10.1,7.86),(11,7.86),(13,10),(10,15),(0,18),(-15,15),(-19,11)],0,1.02,'799249','85634b')
+slab([(-18,6.9),(-9,6.9),(-9,14),(-18,14)],0,1.02,'789348','866752')
 for j in range(6):
  box(-12,4.98+.35*j,0,2.4,.351,.17*(j+1),'ce9a65')
  for k in range(1,4):box(-13.2+.6*k,4.98+.35*j,.17*(j+1),.014,.34,.007,'765536')
@@ -75,6 +90,7 @@ for j in range(-10,12):
    p=ellipse(x,y,.093,.402,.402,6)
    cap([(x+.98*(a-x),y+.98*(b-y),z) for a,b,z in p],R.choice(['b4a994','c1b39d','b1a48d','c5b498','ac9c85']))
 def basin(name,p,z,color):
+ pools.append(p)
  group(name+' • coping')
  for (x,y),(a,b) in zip(p,p[1:]+p[:1]):
   n=max(1,round(hypot(a-x,b-y)/.29))
@@ -88,12 +104,17 @@ def basin(name,p,z,color):
   cap([(x,y,z) for x,y in [p[1],*p[2:5],(1.9,3.62142857)]],color)
  else:cap([(x,y,z) for x,y in p],color)
 basin('Spring pool',pool,.137,aqua)
-for x,y,w,d,name in [(18,-.3,4.65,3.5,'Shallow pool'),(16,-8.4,4.4,3.25,'Play pool')]:
+# Southwest pair and northern slide court follow separate axes.
+for x,y,w,d,name in [(-24.4,-3.5,3.7,3.15,'Shallow pool'),(-17.9,-1.3,2.31,2.32,'Round pool'),(23.45,8.4,5.2,3.32,'Shaded pool'),(33.7,28,6.6,3.6,'Play pool')]:
  group(name+' • surround')
- disk(x,y,.004,w+.83,d+.82,.086,'b5ab90',48)
- basin(name,[p[:2] for p in ellipse(x,y,0,w,d,48)],.127,'50cbda')
-# Provisional shelter anchors. Central support, timber seats and radial roofing.
-shelters=[(-15.9,.3,0,1.27),(-7.65,5.47,.09,1),(-1.4,5.52,.09,1),(5.3,5.36,.09,1),(14,7,0,1.16),(21.6,5.6,0,1.08)]
+ def footprint(a,b):
+  if name=='Shallow pool':return [(x-a,y-b),(x+a,y-b),(x+a,y+b),(x-a,y+b)]
+  angle=1.01 if x>0 else 0
+  return [(x+v*cos(angle)-q*sin(angle),y+v*sin(angle)+q*cos(angle)) for v,q,_ in ellipse(0,0,0,a,b,36)]
+ slab(footprint(w+.62,d+.6),.004,.08,'ab9f88')
+ basin(name,footprint(w,d),.127,'50cbda')
+# Provisional cottage inventory. Roof centres under canopy remain uncertain.
+shelters=[(-12,-9.65,0,1.19),(-6,-6.65,0,.88),(.2,-7.15,0,.94),(6,-7.9,0,.92),(-6.6,10.9,0,1.08),(1,9.26,0,1.18)]
 def cottage(i,x,y,z,s):
  group('Cottage %02d • provisional'%(i+1))
  disk(x,y,z,2.14*s,2.14*s,.22,'795139',8)
@@ -127,26 +148,45 @@ def cottage(i,x,y,z,s):
    beam(rise(e),rise(f),.025,'503c36',4)
  beam((x,y,top-.08),(x,y,top+.17),.09,wood)
 for i,t in enumerate(shelters):cottage(i,*t)
-group('Pond • estimated location')
-disk(-13,-10.2,.006,7.9,4.35,.045,'626645',56)
+group('Pond edge')
+pond=[(-57,5),(-38,8),(-34,19),(-43,23),(-56,20)]
+slab(pond,0,.046,'5e6243')
 group('Pond • water')
-cap(ellipse(-13,-10.2,.059,7.62,4.11,64),'467f71')
+cap([(x,y,.063) for x,y in pond],'496f57')
 group('Bamboo bridge')
-for k in range(61):
- y=-14.86+k*.155;h=.14+.31*sin(pi*k/60)
- beam((-13.87,y,h),(-12.13,y,h),.083,R.choice(['b08a53','b9935a','95754c']))
- for x in [-13.76,-12.24]:
-  if k%10==0:
-   beam((x,y,.04),(x,y,h+1.02),.078,wood)
-   if k:beam((x,y-1.55,1.16+.31*sin(pi*(k-10)/60)),(x,y,h+1.02),.064,light)
-  if k:beam((x,y-.155,h-.1),(x,y,h-.1),.081,wood)
-group('Garden paths')
-for a,b in [((-13,-5.55),(-13,-3.74)),((-13,-14.9),(-4,-16)),((-4,-16),(1,-6)),((7,-6),(11,-9)),((11,-9),(11,-4)),((11,-4),(15,-4.6)),((13,3.7),(22,3.7)),((-13,8.6),(6,8.6))]:
- x,y=a;v,w=b
- n=int(hypot(v-x,w-y)/.68)
- for j in range(n):
-  t=j/n;z=1.025 if y>7 else .015
-  box(x+t*(v-x),y+t*(w-y),z,1.15 if abs(w-y)>abs(v-x) else .57,.57 if abs(w-y)>abs(v-x) else 1.15,.038,'b87057')
+for k in range(148):
+ t=k/147;x=-57.8+22.05*t;y=9.05+6.5*t;h=.15+.24*sin(pi*t)
+ beam((x+.21,y-.78,h),(x-.21,y+.78,h),.082,R.choice(['a3834e','b4935d','956c4d']))
+ for side in [-1,1]:
+  def post(j):
+   f=j/147
+   return (-57.8+22.05*f-.21*side,9.05+6.5*f+.73*side,1.16+.24*sin(pi*f))
+  if k%7==0:
+   px,py,pz=post(k);beam((px,py,0),post(k),.068,wood)
+   if k:beam(post(k-7),post(k),.059,light)
+def pavilion(x,y,w,d,h,color):
+ group('Roof at %d %d'%(x,y))
+ blocks.append([x,y,w,d])
+ box(x,y,0,w,d,h,'ab9673')
+ for sign in (-1,1):
+  for i in range(6):
+   box(x+w*((i+.5)/6-.5),y+sign*d/2,h*.27,w*.115,.07,h*.48,'382e24')
+  quad((x-w*.56,y+sign*d*.58,h),(x+w*.56,y+sign*d*.58,h),(x+w*.4,y,h+1.6),(x-w*.4,y,h+1.6),color)
+  tri((x+sign*w*.56,y-d*.58,h),(x+sign*w*.56,y+d*.58,h),(x+sign*w*.4,y,h+1.6),color)
+  for i in range(20):
+   f=i/19-.5
+   beam((x+w*f*1.12,y+sign*d*.58,h),(x+w*f*.8,y,h+1.6),.03,'937766',4)
+pavilion(-11.5,31.3,11.5,6.5,3.4,'593c37')
+pavilion(-24.6,14.1,5.7,3.8,2.4,'866751')
+
+pavilion(-32,29,5.8,4.1,2.65,'785a42')
+# Open span through the bridge shelter
+group('Bridge pavilion')
+for x in [-56,-52]:
+ for y in [8.45,12.25]:beam((x,y,.08),(x,y,3),.106,wood)
+p=ellipse(-54,10.35,2.9,3.55,3.22,8)
+for j in range(8):tri(p[j-1],p[j],(-54,10.35,4.7),'866e55')
+
 group('Kids • spiral slide and platform')
 disk(16,-8.4,.14,1.05,1.05,2.15,'e1b76d')
 for k in range(8):
@@ -168,6 +208,10 @@ for i in range(2):
 for k in range(8):
  a=k*pi/4
  tri((16,-8.4,3.92),(16+1.3*cos(a),-8.4+1.3*sin(a),3.18),(16+1.3*cos(a+.7854),-8.4+1.3*sin(a+.7854),3.18),triangles[k%4])
+def shift(name,dx,dy):
+ def pt(p):return (p[0]+dx,p[1]+dy,p[2])
+ groups[name]=[(pt(a),pt(b),pt(c),col) for a,b,c,col in groups[name]]
+shift('Kids • spiral slide and platform',17.7,36.4)
 group('Falls and raised walk • suggested position')
 for j in range(21):
  x=23+u(.7,2.4);y=u(-4,2)
@@ -186,7 +230,9 @@ for j in range(16):
     beam((x-1.98,y,.24),(x,y,1.08),.05,wood)
     beam((x-1.98,y,1.08),(x,y,.24),.05,wood)
 # Planting is indicative of density, not an inventory of trees.
+shift('Falls and raised walk • suggested position',5.1,7.95)
 def palm(x,y,z,h):
+ trunks.append((x,y,.32))
  a=u(0,TAU);v=cos(a)*h*.13;w=sin(a)*h*.13
  for k in range(9):
   def pt(j):return (x+v*sin(j*.18),y+w*sin(j*.18),z+h*j/9)
@@ -203,6 +249,7 @@ def palm(x,y,z,h):
    for b in [-1,1]:
     quad(frond(t,0),frond(q,0),frond(q,b),frond(t+.014,b*.84),col)
 def tree(x,y,z,h):
+ trunks.append((x,y,.43))
  beam((x,y,z),(x,y,z+h*.79),h*.032,'665237',7,h*.019)
  for j in range(6):
   a=j*2.4;x1=x+h*.211*cos(a);y1=y+h*.211*sin(a)
@@ -210,30 +257,30 @@ def tree(x,y,z,h):
   beam((x,y,z+h*.4),(x1,y1,t),.085,'675232',5)
   lump(x1,y1,t,h*.254,h*.239,h*.25,R.choice(['255b37','315e2c','467933','487633','628c39','356834']))
 group('Woodland • canopy')
-for i in range(98):
- a=i*TAU/98;x=cos(a)*u(26,30);y=sin(a)*u(15.8,18.9)
- if abs(x+12)<3 and y<0:continue
- h=u(4.2,9.5) if y>0 else u(1.35,3.4)
- tree(x,y,0,h)
+def clear(x,y):
+ if not inside(x,y,boundary) or -16<x<14 and -11<y<15:return False
+ if -60<x<-33 and 3<y<24:return False
+ if 16<x<30 and 1<y<5:return False
+ if any(abs(x-a)<w/2+2 and abs(y-b)<d/2+2 for a,b,w,d in blocks):return False
+ for a,b,v,w,width in paths:
+  t=max(0,min(1,((x-a)*(v-a)+(y-b)*(w-b))/((a-v)**2+(b-w)**2)))
+  if hypot(x-a-t*(v-a),y-b-t*(w-b))<2.15:return False
+ return all(not inside(x,y,p) and min(hypot(x-a,y-b) for a,b in p)>2.3 for p in pools)
+for i in range(280):
+ x=u(-66,42);y=u(-16,42)
+ if clear(x,y):tree(x,y,0,u(4,9.2) if y>3 else u(2.5,5.4))
 group('Coconut grove')
-for x,y,h in [(-20,5,9),(-19,-3,9),(-10,9,10),(-5,11,9),(1,10,11),(9,9,9),(11,5,7),(18,10,10),(25,6,9),(24,-8,7),(-21,-8,6),(-8,-6.7,7),(9.8,-7.8,6),(-17,12,10),(-23,9,7),(22,10,9)]:
- palm(x,y,1.02 if 7<y<14 and -17<=x<=10 else 0,h)
+for x,y in [(-20,5),(-9,14.3),(-5,14.8),(4,13),(9,9),(12,6),(19,22),(-15,-5),(-2,-9),(10,-9),(13,-3),(-19.4,-7.6),(-31,-2),(-16,16)]:
+ palm(x,y,0,u(6,10))
+for j in range(70):
+ x=u(-65,41);y=u(-12,39)
+ if clear(x,y):palm(x,y,0,u(6,10))
 group('Ferns and garden beds')
-for x,y in [(-10,-6),(-7,-6),(5,-7),(8,-8),(19,-13),(23,-6),(-17,-4),(-20,1),(9,5),(-9,9),(6,10),(-2,10),(17,8),(-18,5),(22,3)]:
- for j in range(13):
-  v=x+u(-1.55,1.55);w=y+u(-.7,.7);z=1.02 if 7<y<14 and x<10 else 0
-  lump(v,w,z+.33,.51,.53,u(.44,.97),R.choice(['307041','58792b','729327','668543','3d662a']),5)
-  if j%2:lump(v,w,z+1,.18,.16,.19,R.choice(['fabc43','df6471','cc3b38']),5)
-
-group('Garden understorey')
-for k in range(62):
- a=k*TAU/62
- x=cos(a)*u(23,27);y=sin(a)*u(13.6,16.7)
- if y<-10 and -16<x<6:continue
- if x>10 and -12<y<7:continue
- z=1.02 if -12<x<10 and y>9 else 0
- for j in range(3):
-  lump(x+u(-.8,.8),y+u(-.7,.7),z+.58,1.05,.96,u(.7,1.6),R.choice(['5d852e','356439','557c38','6d943b']),6)
+for x,y in [(-10,-6),(-7,-5),(-18,-5),(9,-7),(29,18),(30,9),(-17,5),(-20,5),(8,8),(-10,11),(-2,11),(16,7),(-32,6),(-31,19),(-46,23),(-28,27),(20,22),(25,31)]:
+ for j in range(12):
+  v=x+u(-1.55,1.55);w=y+u(-.7,.7);z=1.02 if -18<v<-9 and 7<w<14 else 0
+  lump(v,w,z+.32,.56,.52,u(.44,.95),R.choice(['307041','58792b','729327','668543','3d662a']),5)
+  if j%2:lump(v,w,z+1,.14,.14,.16,R.choice(['fabc43','df6471','cc3b38']),5)
 
 try:
  import bpy
@@ -271,7 +318,7 @@ else:
  sun=bpy.data.lights.new('Morning sun','SUN');sun.energy=3.5;sun.angle=.15
  ob=bpy.data.objects.new('Morning sun',sun);ob.rotation_euler=(.46,-.54,-.12);ob['magapo']=True;sc.collection.objects.link(ob)
  camera=bpy.data.cameras.new('Resort overview');ob=bpy.data.objects.new('Resort overview',camera);sc.collection.objects.link(ob);ob['magapo']=True
- ob.location=(9,-55,55);ob.rotation_euler=(-ob.location).to_track_quat('-Z','Y').to_euler()
- camera.type='ORTHO';camera.ortho_scale=71;sc.camera=ob
+ ob.location=(-57,-42,115);ob.rotation_euler=(mathutils.Vector((-10,12,0))-ob.location).to_track_quat('-Z','Y').to_euler()
+ camera.type='ORTHO';camera.ortho_scale=142;sc.camera=ob
  sc.render.resolution_x=1280;sc.render.resolution_y=800;sc.render.resolution_percentage=100
  result={'groups':len(groups),'triangles':sum(map(len,groups.values()))}

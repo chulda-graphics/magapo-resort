@@ -24,17 +24,29 @@ dialog{border:0;color:inherit;background:var(--paper);padding:32px;width:min(410
 .film{font:11px Arial;display:block;color:#345846;margin:4px 0;text-decoration:underline;text-underline-offset:2px}
 #hint{background:#fffdf0dd;padding:7px 13px;border-radius:20px}#guide{max-width:97vw}#guide button{padding:10px}#loading p{max-width:300px}#place{pointer-events:none}.pin{padding:8px 11px}#target{box-shadow:0 3px 12px #0002}
 @media(max-width:720px){.pin{padding:7px 8px;font-size:11px}#place{top:68px}#hint{font-size:10px}}@media(max-height:500px){#place,#hint{display:none}header{top:4px}footer{bottom:6px}#home{margin-left:auto}}
+#pad{pointer-events:auto;position:fixed;left:18px;bottom:98px;display:grid;grid-template-columns:repeat(3,48px);gap:5px;touch-action:none;user-select:none;-webkit-user-select:none}
+#pad button{font-size:22px;padding:0;height:48px;touch-action:none;background:#fffdf4eb;box-shadow:0 2px 12px #152d2350}
+#pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1}
+#pad button:active{background:#cfdaac}
+.walking #place,.walking #zoom,.walking #home,.walking #pins{display:none}
+.walking header .brand,.walking #hint{background:#fffdf4eb;padding:10px 16px;border-radius:24px}
+.walking #hint{top:110px;bottom:auto;white-space:normal;width:max-content;max-width:90vw;text-align:center}
+#review button{width:100%}.pin{padding:7px;font-weight:600;min-width:35px;height:35px}
+#place svg{transform:rotate(-20deg)}
+@media(max-width:720px){.walking #hint{top:83px}.walking header .brand{padding:3px 8px}#pad{bottom:95px}.pin{min-width:28px;height:28px;padding:5px}}
+@media(max-height:500px){#pad{bottom:14px}#guide{left:auto;right:0;transform:none}}
 </style>
 <canvas aria-label="3D resort study. Drag to rotate, scroll or pinch to zoom."></canvas>
 <div id="pins"></div><div id="target" hidden style="position:fixed;pointer-events:none;background:#fffdf4;color:#173f33;left:50%;top:20%;transform:translateX(-50%);border-radius:24px;padding:10px 18px"></div>
 <header><div class="brand"><svg viewBox="0 0 64 56"><circle cx="34" cy="18" r="13" fill="#e9a13f" stroke="none"/><path d="M3 35 20 14 36 34 45 22 61 35M14 33l7-10 8 10M4 40q7-5 14 0t14 0 14 0 14 0M11 46q5-3 11 0t12 0 12 0 8 0" stroke-width="2.6"/></svg><div>Magapo<small>Spring Resort</small></div></div><button class="primary" id="reserve">Reserve a cottage <i data-icon="arrow"></i></button></header>
-<div id="hint">Drag to rotate · Tap a cottage to inspect</div>
+<div id="hint">Drag to rotate · Tap a cottage to book</div>
 <footer><div id="place"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" stroke-width=".8"/><path d="M25 6 21 22 15 34 19 18Z" fill="currentColor"/></svg><div>Pili, Camarines Sur<small>Approximate layout</small></div></div>
-<div id="nav"><button class="active" id="explore"><i data-icon="map"></i>Explore</button><button id="walk"><i data-icon="walk"></i>Walkthrough</button></div>
-<div id="guide" hidden><button id="prev" aria-label="Previous stop">←</button><div id="step" aria-live="polite"></div><button id="next" aria-label="Next stop">→</button><button id="exit" aria-label="Exit tour"><i data-icon="close"></i></button></div>
+<div id="nav"><button class="active" id="explore"><i data-icon="map"></i>Full map</button><button id="walk"><i data-icon="walk"></i>Walkthrough</button></div>
+<div id="guide" hidden><button id="exit">← Map</button><button id="restart">Restart walk</button></div>
+<div id="pad" hidden><button data-key="KeyW" aria-label="Forward">↑</button><button data-key="KeyA" aria-label="Left">←</button><button data-key="KeyS" aria-label="Back">↓</button><button data-key="KeyD" aria-label="Right">→</button></div>
 <div id="zoom"><button id="plus" aria-label="Zoom in"><i data-icon="plus"></i></button><button id="minus" aria-label="Zoom out"><i data-icon="minus"></i></button></div><button id="home" aria-label="Reset map"><i data-icon="reset"></i></button></footer>
-<dialog><button id="close" aria-label="Close"><i data-icon="close"></i></button><span class="caps">Reservation preview</span><h2>Choose a cottage</h2><p>Shelter names and locations are provisional. This draft cannot check availability or send bookings.</p>
-<form><label>Cottage<select id="choice"></select></label><label>Visit date<input type="date" id="date" required></label><label>Guests<input id="guests" required type="number" value="2" min="1" max="999"></label><button class="primary">Review selection</button></form>
-<div id="review" hidden><p id="summary"></p><button id="edit">Edit selection</button><button class="primary" id="show">Locate on map</button></div></dialog>
+<dialog><button id="close" aria-label="Close"><i data-icon="close"></i></button><span class="caps">Reservation preview</span><h2 id="title">Book a cottage</h2><p>Cottage numbers are provisional. You can save a request on this device. It won’t be sent to the resort.</p>
+<form><label>Cottage<select id="choice"></select></label><label>Visit date<input type="date" id="date" required></label><label>Guests<input id="guests" required type="number" value="2" min="1" max="999"></label><button class="primary">Review booking</button></form>
+<div id="review" hidden><p id="summary"></p><button id="edit">Edit selection</button><button class="primary" id="save">Save booking draft</button><p id="status" role="status"></p><button id="show">Locate on map</button></div></dialog>
 <div id="loading"></div>
 <script src="map.bundle.js"></script></html>
