@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magapo Resort • Explore Pili</title>
+<style>
+*{box-sizing:border-box}body{--ink:#173f33;--paper:#fffdf4;margin:0;color:var(--ink);background:radial-gradient(ellipse at 44% 33%,#fffcf0,#f2efdd 76%,#e7e6d4);font:14px Arial,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:none;background:var(--paper);border-radius:40px;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .2s,transform .2s;padding:14px 20px;font-weight:500}
+button:hover{background:#f4eacb;transform:translateY(-2px)}button:focus-visible{outline:3px solid #de9133}button:disabled{opacity:.45;cursor:default}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+canvas,#pins,#loading{position:fixed;inset:0;width:100%;height:100%}canvas{touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#pins,header,footer{pointer-events:none}button{pointer-events:auto}header,footer{position:fixed;left:3.5vw;right:3.5vw;display:flex;align-items:center;justify-content:space-between}header{top:4vh}footer{bottom:4vh}
+.brand{font:34px/.95 Georgia,serif;letter-spacing:-1.6px;display:flex;align-items:center;gap:12px}.brand svg{width:58px;height:53px}.caps,small{font:600 10px/1.4 Arial;letter-spacing:2px;text-transform:uppercase;display:block}small{letter-spacing:3.6px;margin-top:6px;font-size:9px}
+.primary,.primary:hover,.active{background:var(--ink);color:var(--paper)}.primary{padding:17px 24px;gap:24px}.primary:hover{background:#315c46}
+#nav,#zoom,#guide,.pin,dialog,#home{box-shadow:0 4px 18px #263a2415,0 1px 3px #263a2410}
+#nav,#guide,#zoom{display:flex;padding:5px;border-radius:40px;background:var(--paper);pointer-events:auto}#nav,#guide{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;align-items:center}
+#nav .active:hover{background:#305c47}#zoom{flex-direction:column;position:absolute;bottom:58px;right:0;padding:2px}#zoom button,#home,#guide button{padding:12px}#home{padding:14px}#guide{gap:12px}#step{font:19px Georgia;min-width:155px;text-align:center}
+.pin{position:absolute;transform:translate(-50%,-100%);padding:9px 14px;font-size:13px;gap:7px;white-space:nowrap;animation:appear .45s ease-out}.pin:hover{transform:translate(-50%,-108%);background:#fff}.pin svg{width:17px;height:17px}.pin:before,.pin:after{content:"";position:absolute;left:50%;background:var(--paper);top:100%;width:2px;height:var(--stem,24px)}.pin:after{top:calc(100% + var(--stem,24px) - 4px);width:8px;height:8px;border-radius:100%;margin-left:-3px;box-shadow:0 0 0 5px #ffffff55}
+@keyframes appear{from{opacity:0}}#hint{position:fixed;bottom:calc(4vh + 73px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;pointer-events:none}
+#place{display:flex;gap:13px;align-items:center;font:18px Georgia}#place svg{width:38px;height:38px}#place small{letter-spacing:1.7px}
+dialog{border:0;color:inherit;background:var(--paper);padding:32px;width:min(410px,94vw);max-height:89dvh;border-radius:26px}dialog::backdrop{background:#0d2e2647;backdrop-filter:blur(5px)}h2{font:35px/1 Georgia;margin:16px 0;letter-spacing:-1px}p{line-height:1.55}#close{position:absolute;right:14px;top:13px;padding:10px}label,input,select{display:block;width:100%}input,select{border:1px solid #ced2bd;padding:12px;border-radius:12px;background:transparent;margin:6px 0 16px}form button{width:100%}#loading{background:var(--ink);color:var(--paper);display:grid;place-content:center;transition:opacity .6s,visibility .6s;z-index:5}#loading:after{content:"";margin-top:25px;height:1px;background:#fcd383;transform-origin:left;animation:grow .9s both}@keyframes grow{from{transform:scaleX(0)}}.done{visibility:hidden;opacity:0}
+[hidden]{display:none!important}
+@media(max-width:720px){header,footer{left:16px;right:16px}.brand{font-size:24px;gap:6px}.brand svg{width:37px}small{font-size:7px;letter-spacing:2px}header .primary{font-size:12px;gap:6px;padding:12px}header{top:14px}#place{position:fixed;top:75px;left:19px;font-size:14px}#place svg{display:none}#place small{display:inline;margin-left:9px}.pin{font-size:11px;padding:7px 9px;gap:4px}.pin svg{width:14px;height:14px}#zoom{bottom:122px}#home{position:absolute;right:0;bottom:68px}#nav button{padding:12px 17px}#guide{gap:3px}#step{min-width:122px;font-size:16px}#hint{bottom:calc(4vh + 65px);font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<canvas aria-label="Illustrated 3D resort map. Drag to rotate, scroll or pinch to zoom."></canvas>
+<div id="pins"></div><div id="target" hidden style="position:fixed;pointer-events:none;background:#fffdf4;color:#173f33;left:50%;top:20%;transform:translateX(-50%);border-radius:24px;padding:10px 18px"></div>
+<header><div class="brand"><svg viewBox="0 0 64 56"><circle cx="34" cy="18" r="13" fill="#e9a13f" stroke="none"/><path d="M3 35 20 14 36 34 45 22 61 35M14 33l7-10 8 10M4 40q7-5 14 0t14 0 14 0 14 0M11 46q5-3 11 0t12 0 12 0 8 0" stroke-width="2.6"/></svg><div>Magapo<small>Spring Resort</small></div></div><button class="primary" id="reserve">Reserve a cottage <i data-icon="arrow"></i></button></header>
+<div id="hint">Drag to rotate · Select a place to explore</div>
+<footer><div id="place"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" stroke-width=".8"/><path d="M25 6 21 22 15 34 19 18Z" fill="currentColor"/></svg><div>Pili, Camarines Sur<small>Concept map · Draft</small></div></div>
+<div id="nav"><button class="active" id="explore"><i data-icon="map"></i>Explore</button><button id="walk"><i data-icon="walk"></i>Walkthrough</button></div>
+<div id="guide" hidden><button id="prev" aria-label="Previous stop">←</button><div id="step" aria-live="polite"></div><button id="next" aria-label="Next stop">→</button><button id="exit" aria-label="Exit tour"><i data-icon="close"></i></button></div>
+<div id="zoom"><button id="plus" aria-label="Zoom in"><i data-icon="plus"></i></button><button id="minus" aria-label="Zoom out"><i data-icon="minus"></i></button></div><button id="home" aria-label="Reset map"><i data-icon="reset"></i></button></footer>
+<dialog><button id="close" aria-label="Close"><i data-icon="close"></i></button><span class="caps">Reservation preview</span><h2>Choose a cottage</h2><p>These are example locations. This draft cannot check availability or send bookings.</p>
+<form><label>Cottage<select id="choice"></select></label><label>Visit date<input type="date" id="date" required></label><label>Guests<input id="guests" required type="number" value="2" min="1" max="999"></label><button class="primary">Review selection</button></form>
+<div id="review" hidden><p id="summary"></p><button id="edit">Edit selection</button><button class="primary" id="show">Locate on map</button></div></dialog>
+<div id="loading"></div>
+<script>
+const $=s=>document.querySelector(s), icons={
+map:'M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17m6-14v17',
+walk:'M14 4a1.5 1.5 0 1 0 0-.1M5 13l2-4 5-2 4 5 4 1M12 7l-2 7 5 3 1 5m-6-8-2 5-4 2',
+arrow:'M5 19 19 5M6 5h13v13',close:'M5 5l14 14M19 5 5 19',plus:'M4 12h16M12 4v16',minus:'M4 12h16',reset:'M4 11a8 8 0 1 1 2 7M4 4v7h7',
+hut:'M2 11 12 3 22 11ZM6 11v9m12 0v-9M3 20h18M9 20v-5h6v5',
+pool:'M2 12q2-3 5 0t5 0 5 0 5 0M2 18q2-3 5 0t5 0 5 0 5 0M6 8V4q0-3 3-1M13 8V4q0-3 3-1',
+bridge:'M2 9q10-8 20 0M2 15q10-8 20 0M4 5v14M20 5v14M9 5v6m6-6v6'}
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>'
+document.querySelectorAll('i').forEach(i=>i.outerHTML=icon(i.dataset.icon))
+$('#loading').append($('.brand').cloneNode(true))
+const cv=$('canvas'),c=cv.getContext('2d'),{sin,cos,PI}=Math,T=PI*2
+let W,H,S,A,B,ct,st,cb,sb,X,Y,seed,cam=[0.19,.70,1,0,0,0],goal=cam.slice(),stop=-1
+const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+const project=([x,z,h=0])=>[X+S*(x*ct-z*st),Y+S*((z*ct+x*st)*sb-h*cb)]
+function path(p,color,line,w=.05){
+ c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y))
+ if(color){c.closePath();c.fillStyle=color;c.fill()}
+ if(line){c.strokeStyle=line;c.lineWidth=w*S;c.stroke()}
+}
+const poly=(p,...args)=>path(p.map(project),...args)
+function oval(x,z,h,a,b,col){let [u,v]=project([x,z,h]);c.beginPath();c.ellipse(u,v,a*S,b*S,0,0,T);c.fillStyle=col;c.fill()}
+const ring=(x,z,r,d,h,n=48,noise=0)=>Array.from({length:n},(_,i)=>{let a=i*T/n,f=1+noise*(sin(a*5)+.6*cos(a*9)+.4*sin(a*17));return [x+r*cos(a)*f,z+d*sin(a)*f,h]})
+function slab(p,h,top,side){
+ const bottom=p.map(([x,z,y])=>[x,z,y-h])
+ poly(bottom,side)
+ p.forEach((a,i)=>{let j=(i+1)%p.length,b=p[j];if((a[0]-b[0])*ct-(a[1]-b[1])*st>0)poly([a,b,bottom[j],bottom[i]],side,side,.018)})
+ poly(p,top)
+}
+function rect(x,z,h,w,d){return [[x-w,z-d,h],[x+w,z-d,h],[x+w,z+d,h],[x-w,z+d,h]]}
+function block(x,z,h,w,d,t,col,shade){slab(rect(x,z,h,w,d),t,col,shade)}
+function hut(x,z,h,r){
+ const at=(a,b,y)=>[x+r*a,z+r*b,h+r*y]
+ oval(x+.25,z+.13,h,1.65*r,.65*r,'#233c2550')
+ block(x,z,h+.2*r,r,r,.22*r,'#dba764','#915835')
+ let corners=rect(x,z,h+.2*r,r*.83,r*.83)
+ for(let [a,b,y] of corners)poly([[a,b,y],[a,b,y+r*1.25]],null,'#673e29',r*.119)
+ block(x,z,h+.62*r,r*.48,r*.3,.16*r,'#f2bf7a','#774729')
+ for(let q of [-.63,.63])block(x,z+q*r,h+.45*r,r*.6,r*.105,.18*r,'#b9773c','#804024')
+ for(let i=0;i<4;i++){let a=corners[i],b=corners[(i+1)%4];if(i!==2)poly([a,b].map(([u,v,y])=>[u,v,y+.52*r]),null,'#a16439',.1*r)}
+ block(x,z,h+1.4*r,r*1.22,r*1.22,.14*r,'#854628','#593524')
+ let edge=rect(x,z,h+1.39*r,r*1.28,r*1.28),apex=at(0,0,2.38)
+ for(let i of [0,1,2,3].sort((i,j)=>{let depth=k=>{let a=edge[k],b=edge[(k+1)%4];return (a[0]+b[0])*st+(a[1]+b[1])*ct};return depth(i)-depth(j)})){
+ let a=edge[i],b=edge[(i+1)%4]
+ if((a[0]-b[0])*ct-(a[1]-b[1])*st<-.78*r)continue
+ poly([a,b,apex],['#e79a53','#98492c','#c66437','#f1a054'][i])
+ for(let j=1;j<14;j++)poly([a.map((v,k)=>v+(b[k]-v)*j/14),apex],null,'#64251038',r*.026)
+ poly([a,apex,b],null,'#ffd588',.045*r)}
+ oval(x,z,h+2.4*r,.075*r,.09*r,'#653d22')
+}
+function tree(x,z,h,r,palm){
+ oval(x+.35*r,z+.2*r,h,r*.93,r*.36,'#163b2538')
+ const top=h+r*(palm?2.75:1.37)
+ poly([[x,z,h],[x-.12*r,z,top*.5+h*.5],[x,z,top]],null,'#805533',r*.14)
+ if(!palm){
+ for(let j=0;j<12;j++){let a=T*j/12,v=j<8?.58:.26
+ let b=x+r*cos(a)*v,d=z+r*sin(a)*v,y=top+r*(j<8?.23+.22*sin(j+x):.68)
+ oval(b,d,y,r*.55,r*.62,['#256344','#327045','#438647','#629c46'][j%4])
+ oval(b-r*.1,d,y+r*.28,r*.39,r*.31,j<8?'#87b84b77':'#9ac65099')}
+ return}
+ for(let j=0;j<11;j++){
+ let a=j*2.4+x,f=r*(j<7?1.25:.83),p=[x,z,top],col=['#186340','#40943f','#6fac36','#267d45','#95be36'][j%5]
+ for(let k=1;k<=7;k++){
+ let t=k/7,u=x+f*cos(a)*t,v=z+f*sin(a)*t,y=top+r*((j<7?1.35:2.1)*t-1.65*t*t),q=[u,v,y],w=.23*r*sin(t*PI)
+ for(let s of [-1,1])poly([p,q,[u+s*w*sin(a)-.09*r*cos(a),v-s*w*cos(a)-.09*r*sin(a),y-w*.7]],s>0?col:['#124e35','#317634','#558f2b','#1b663c','#74a431'][j%5])
+ p=q
+ }}
+}
+function water(x,z,h,r,d,pond=false){
+ let shape=(k,y)=>ring(x,z,r*k,d*k,y,64,pond?.055:.018)
+ if(!pond)slab(shape(1.21,h),.18,'#ffe4b2','#ae8450')
+ poly(shape(1.065,h+.01),pond?'#4f955c':'#fff7de')
+ poly(shape(1,h+.02),pond?'#339881':'#148d9f')
+ poly(shape(.95,h+.02),pond?'#54b399':'#22beca')
+ poly(shape(.83,h+.02),pond?'#5abdaa':'#59dcdc')
+ for(let i=0;i<70;i++){
+ let a=T*rand(),b=.91*Math.sqrt(rand()),u=x+r*b*cos(a),v=z+d*b*sin(a)
+ poly([[u,v,h+.03],[u+.05+rand()*.28,v,h+.03]],null,'#eeffff85',.027)}
+}
+// Example coordinates [east, south, floor, size]. Replace after the site visit.
+const cabins=[[-7.4,-3,1.06,1],[-4.3,-3.6,1.06,1],[-1.3,-3.9,1.06,1],[5.1,-4,0,1.04],[7.95,-3.25,0,.95],[7.6,1.85,0,1.1]]
+const stops=[['Bamboo bridge','bridge',-5,4.2,.45],['Spring pool','pool',.1,.7,.1],['Hill cottages','hut',-4.3,-3.6,2.9],['Garden cottages','hut',6.45,-3.7,2.4],['Kids’ pool','pool',4.5,3.65,.2]]
+function scene(){
+ seed=32
+ let queue=[]
+ function add(x,z,draw){queue.push([z*ct+x*st,draw])}
+ let rim=ring(0,0,11.4,7.55,0,128,.035)
+ for(let i=8;i>0;i--)poly(rim.map(([x,z])=>[x*(1+i*.013)+.5,z*(1+i*.013)+.38,-.97]),'#30472e07')
+ slab(rim,1,'#aace65','#966037');slab(rim,.64,'#aace65','#c08a50');slab(rim,.24,'#aace65','#78963f')
+ for(let i=0;i<800;i++){
+ let a=T*rand(),b=Math.sqrt(rand())*.93
+ oval(11.4*b*cos(a),7.55*b*sin(a),0,.03+rand()*.13,.04,['#52762a40','#fef99788','#dbe76177'][i%3])}
+ const trail=(p,w)=>{poly(p,null,'#b89158',w+.09);poly(p,null,'#efd391',w)}
+ trail([[-1,7.4],[-2,5.5],[-5,3.9],[-6,.1],[-4,-1.32],[3,-1.93],[7,-1],[8,1.6]],.82)
+ trail([[-2,5.5],[2,4.85],[4.9,1.2],[6.8,.8]],.73)
+ water(-5,4,0,3.18,1.73,true)
+ water(.12,.78,.08,3.95,2.32)
+ water(4.66,3.5,.08,1.83,1.35)
+ water(5.3,-.44,.08,1.28,1.14)
+ let terrace=ring(-4.15,-3.86,5.15,2.32,1.06,48,.026)
+ slab(terrace,1.08,'#b5cc66','#a97545')
+ slab(terrace,.16,'#bacf69','#ebbc77')
+ for(let i=0;i<6;i++)block(-4.72,-.36-i*.244,(i+1)*.177,.77,.13,.18,'#ffe4af','#b47847')
+ for(let a of [-1,1])poly([[-4.72+a*.79,-.2,.75],[-4.72+a*.79,-1.85,1.83]],null,'#724427',.08)
+ for(let i=0;i<=18;i++){
+ const z=2+i*.22,h=.22+.32*sin(PI*i/18)
+ block(-5,z,h,.56,.098,.14,i%2?'#dda45c':'#f0be72','#754727')
+ for(let s of [-1,1]){
+ let x=-5+s*.52
+ if(i%3===0)poly([[x,z,h],[x,z,h+.69]],null,'#704727',.09)
+ if(i)poly([[x,z-.22,.91+.32*sin(PI*(i-1)/18)],[x,z,h+.69]],null,'#9b6232',.075)}}
+ cabins.forEach(([x,z,h,r])=>add(x,z,()=>hut(x,z,h,r)))
+ for(let i=0;i<96;i++){
+ let a=i*T/96,x=10.42*cos(a),z=6.76*sin(a)
+ if(z>5&&x>-3&&x<.4)continue
+ let r=(z>3?.27:.4)+rand()*(z>3?.3:.6),p=i%4===0
+ add(x,z,()=>tree(x,z,0,r,p))}
+ for(let [x,z,r,h=0] of [[-8,1,1.3],[-6,-5,1.35,1],[-2.8,-5,1,1],[1.7,-4.1,1.36],[3.6,-3,1.15],[8.4,-.9,1.25],[6.65,4.15,.98],[.4,5,.9],[-8.9,3,1.2],[-3,2.9,.85]]){
+ add(x,z,()=>tree(x,z,h,r,true))}
+ for(let [x,z] of [[-7,1],[-3,4.8],[3.2,-2.4],[6.5,2.5],[2.1,4.7],[-7.2,-.8],[1.6,-3],[8.9,.38],[-.55,5.95],[-8,3.7]]){
+ for(let i=0;i<24;i++){let u=x+rand()-.5,v=z+rand()*.65,r=.1+rand()*.22
+ add(u,v,()=>{oval(u,v,r,r,r,i%3?'#538c32':'#78aa35');oval(u,v,r+.18,.07,.065,i%2?'#ff8853':'#fff690')})}}
+ for(let i=0;i<8;i++){let x=4.24+.48*cos(i*.42),z=3.18-.48*sin(i*.42),y=.28+i*.16;block(x,z,y,.24,.2,.17,i<4?'#ffd93e':'#e95538','#dd6925')}
+ queue.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]())
+}
+const pins=stops.map(([title,k],i)=>{
+ let b=document.createElement('button');b.className='pin';b.innerHTML=icon(k)+title
+ b.onclick=()=>go(i);$('#pins').append(b);return b
+})
+function render(){
+ let [a,b,zoom,x,z,h]=cam
+ ct=cos(a);st=sin(a);cb=cos(b);sb=sin(b)
+ S=Math.min(W/25,H/16.5)*zoom
+ X=W/2-S*(x*ct-z*st);Y=H*.506-S*((z*ct+x*st)*sb-h*cb)
+ c.clearRect(0,0,W,H);c.lineJoin=c.lineCap='round'
+ for(let i=0;i<22;i++){
+ let p=[];for(let j=0;j<=150;j++){let t=j*T/150,r=(Math.min(W,H)*.43+i*21)*(1+.04*sin(t*7)+.045*cos(t*4))
+ p.push([W*.5+r*1.48*cos(t),H*.53+r*sin(t)])}
+ path(p,null,'#8c9b7120',.8/S)}
+ scene()
+ let used=[]
+ pins.forEach((el,i)=>{
+ let [x,y]=project(stops[i].slice(2));let stem=W<720?[16,54,78,84,16][i]:24;el.style.setProperty("--stem",stem+"px");y-=stem
+ let w=el.offsetWidth/2
+ x=Math.max(w+9,Math.min(W-w-9,x));let hide=stop>=0||y<(W<720?124:87)||y>H-92||used.some(([a,b,r])=>Math.abs(a-x)<r+w+5&&Math.abs(b-y)<42)
+ el.style.visibility=hide?'hidden':'visible'
+ if(!hide){used.push([x,y,w]);el.style.left=x+'px';el.style.top=y+'px'}
+ })
+}
+let pending=false
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+function schedule(){if(!pending){pending=true;requestAnimationFrame(tick)}}
+function tick(){
+ pending=false
+ cam=cam.map((a,i)=>Math.abs(goal[i]-a)<.002||reduced?goal[i]:a+(goal[i]-a)*.19)
+ render()
+ if(cam.some((a,i)=>a!==goal[i]))schedule()
+}
+function resize(){
+ W=innerWidth;H=innerHeight;let d=Math.min(2,devicePixelRatio)
+ cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);schedule()
+}
+function go(i,target){
+ $("#target").hidden=!target;if(target)$("#target").textContent=choice.selectedOptions[0].text;stop=i;$('#nav').hidden=i>=0;$('#guide').hidden=i<0
+ $('#hint').hidden=i>=0
+ if(i<0)goal=[.19,.70,1,0,0,0]
+ else{
+ let s=stops[i],pos=target||s.slice(2)
+ goal=[[-.45,.52,-.3,.38,-.4][i],.49,W<720?3.1:2.32,pos[0],pos[1],target?pos[2]+1:Math.min(pos[2],1.65)]
+ $('#step').innerHTML='<span class="caps">'+(i+1)+' / '+stops.length+'</span>'+s[0]
+ $('#prev').disabled=i===0;$('#next').textContent=i===4?'Finish':'→'
+ $('#next').setAttribute('aria-label',i===4?'Finish tour':'Next stop')
+ }
+ schedule()
+}
+$('#next').onclick=()=>go(stop===4?-1:stop+1)
+$('#prev').onclick=()=>go(stop-1)
+$('#exit').onclick=$('#home').onclick=$('#explore').onclick=()=>go(-1)
+$('#walk').onclick=()=>go(0)
+function zoom(f){goal[2]=Math.min(5,Math.max(.75,goal[2]*f));schedule()}
+$('#plus').onclick=()=>zoom(1.25);$('#minus').onclick=()=>zoom(.8)
+cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(-Math.sign(e.deltaY)*.1))}
+let touches=new Map()
+const distance=()=>{let [a,b]=touches.values();return Math.hypot(a.x-b.x,a.y-b.y)}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);touches.set(e.pointerId,e)}
+cv.onpointermove=e=>{
+ let p=touches.get(e.pointerId);if(!p)return
+ let d=touches.size===2?distance():0;touches.set(e.pointerId,e)
+ if(d)return zoom(Math.max(1,distance())/d)
+ goal[0]-=(e.x-p.x)*.007;goal[1]=Math.min(1.25,Math.max(.28,goal[1]+(e.y-p.y)*.005));schedule()
+}
+cv.onlostpointercapture=cv.onpointercancel=cv.onpointerup=e=>touches.delete(e.pointerId)
+const modal=$('dialog'),choice=$('#choice'),form=$('form')
+cabins.forEach((p,i)=>choice.add(new Option((i<3?'Hill ':'Garden ')+(i%3+1),i)))
+function edit(){form.hidden=false;$('#review').hidden=true}
+$('#reserve').onclick=()=>{
+ edit();if(stop===2||stop===3)choice.value=stop===2?0:3
+ $('#date').min=new Date(Date.now()+8*3600000).toISOString().slice(0,10)
+ modal.showModal()
+}
+$('#close').onclick=()=>modal.close()
+form.onsubmit=e=>{
+ e.preventDefault()
+ $('#summary').textContent=choice.selectedOptions[0].text+' · '+$('#date').value+' · '+$('#guests').value+' guest(s). No booking has been made.'
+ form.hidden=true;$('#review').hidden=false;$('#show').focus()
+}
+$('#edit').onclick=edit
+$('#show').onclick=()=>{let n=+choice.value;modal.close();go(n<3?2:3,cabins[n])}
+onkeydown=e=>{
+ if(modal.open)return
+ if(e.key==='Escape')go(-1)
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){goal[0]+=e.key==='ArrowRight'?.23:-.23;schedule()}
+}
+onresize=resize;resize()
+setTimeout(()=>$('#loading').classList.add('done'),reduced?0:1000)
+</script></html>
